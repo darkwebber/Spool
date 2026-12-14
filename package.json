@@ -1,0 +1,22 @@
+{
+  "name": "spool-recorder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A reel-to-reel audio notebook for macOS.",
+  "license": "MIT",
+  "repository": "github:darkwebber/Spool",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node verify.mjs",
+    "test:ui": "node tools/demo.mjs",
+    "showcase": "node tools/demo.mjs --capture",
+    "format": "prettier --write index.html web '*.mjs' tools"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0",
+    "prettier": "3.10.3"
+  }
+}

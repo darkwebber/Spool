@@ -1,0 +1,26 @@
+# Local dependencies and build outputs
+.local/
+node_modules/
+.DS_Store
+*.zip
+Spool-*.jpg
+# Local work only
+.env*
+*.log
+*.pem
+*.key
+*.sqlite*
+*.db
+*.aiff
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.opus
+*.webm
+*.mp4
+*.mov
+*.bin
+Tapes/
+recordings/
+private/

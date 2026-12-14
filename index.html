@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Spool — Work recorder</title>
+    <link rel="icon" href="web/spool.svg" />
+    <link rel="stylesheet" href="web/recorder.css" />
+    <link rel="stylesheet" href="web/desk.css" />
+  </head>
+  <body>
+    <div class="desk" aria-hidden="true">
+      <canvas id="grain" width="240" height="240"></canvas>
+      <div class="sun"></div>
+      <svg id="grooves" viewBox="0 0 1200 900" preserveAspectRatio="none"></svg>
+      <div class="ruler"></div>
+      <div class="ruler other"></div>
+      <svg id="echo" viewBox="0 0 540 370"></svg>
+    </div>
+    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <defs>
+        <symbol id="m" viewBox="0 0 24 24">
+          <rect x="9" y="2" width="6" height="13" rx="3" />
+          <path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8" />
+        </symbol>
+        <symbol id="pc" viewBox="0 0 24 24">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M12 17v4m-5 0h10" />
+        </symbol>
+        <symbol id="tune" viewBox="0 0 24 24">
+          <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+          <circle cx="9.5" cy="7" r="2.5" />
+          <circle cx="14.5" cy="17" r="2.5" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40">
+          <g transform="rotate(-32 20 20)">
+            <ellipse cx="13" cy="20" rx="7" ry="15" />
+            <ellipse cx="20" cy="20" rx="7" ry="15" />
+            <ellipse cx="27" cy="20" rx="7" ry="15" />
+          </g>
+        </svg>
+        Spool
+      </div>
+      <span id="demoFlag" hidden title="Fictional notes and synthesized audio">Demo</span>
+      <div class="row">
+        <button id="counter" aria-label="Playback library" title="Browse recordings">
+          <svg viewBox="0 0 28 20">
+            <rect x="1" y="1" width="26" height="18" rx="3" />
+            <path d="M5 18l2-4h14l2 4M9 7h10" />
+            <circle cx="8" cy="7" r="2.6" />
+            <circle cx="20" cy="7" r="2.6" />
+          </svg>
+          <span id="tally"></span>
+          <span class="tallylabel">TAPES</span>
+        </button>
+        <button class="icon" aria-label="Settings" data-open="settings">
+          <svg><use href="#tune" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="studio">
+        <section class="unit" id="unit" aria-label="Recorder">
+          <i class="screw"></i>
+          <i class="screw"></i>
+          <i class="screw"></i>
+          <i class="screw"></i>
+          <div class="cassette">
+            <div class="glass">
+              <div class="reel"><div class="wheel"></div></div>
+              <div class="reel"><div class="wheel"></div></div>
+              <div class="tape"></div>
+              <div class="roller"></div>
+              <div class="roller r"></div>
+              <button id="turn" aria-label="Load latest tape" title="Load latest tape"></button>
+            </div>
+            <div class="between engrave">
+              <span>SP–01 &nbsp; / &nbsp; MEMORY RECORDER</span>
+              <div class="vent"></div>
+            </div>
+          </div>
+          <div class="deck">
+            <div class="mode">
+              <button id="office" aria-pressed="true">
+                <svg><use href="#pc" /></svg>
+                Office
+              </button>
+              <button id="thought" aria-pressed="false">
+                <svg><use href="#m" /></svg>
+                Thought
+              </button>
+            </div>
+            <div class="display">
+              <div class="between">
+                <span class="indicator" id="state">Standby</span>
+                <span class="mono" id="inputs">Screen + mic</span>
+              </div>
+              <div class="meters">
+                <div id="timer">00:00:00</div>
+                <canvas id="meter" aria-hidden="true"></canvas>
+              </div>
+            </div>
+            <div id="transport" hidden>
+              <div class="between">
+                <span id="title"></span>
+                <span id="length"></span>
+              </div>
+              <div class="track">
+                <canvas id="wave"></canvas>
+                <input
+                  type="range"
+                  min="0"
+                  max="1000"
+                  value="0"
+                  id="scrub"
+                  aria-label="Tape position"
+                />
+              </div>
+              <div id="keys">
+                <button aria-label="Rewind 10 seconds" title="Rewind 10 seconds" id="rew">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14L2 12zM22 5v14l-10-7z" /></svg>
+                </button>
+                <button aria-label="Play" id="play"></button>
+                <button id="fwd" aria-label="Forward 10 seconds" title="Forward 10 seconds">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14l10-7zM2 5v14l10-7z" /></svg>
+                </button>
+                <button id="eject" title="Eject" aria-label="Eject">
+                  <svg viewBox="0 0 24 24"><path d="M12 4 3 15h18zM4 18h16v2H4z" /></svg>
+                </button>
+              </div>
+            </div>
+            <button id="listen">Start office mode</button>
+          </div>
+        </section>
+        <div id="tapeActions" hidden></div>
+        <p id="windHelp">
+          Turn a reel to scrub. Tap the left or right reel to skip 10 seconds. Eject to record
+          again.
+        </p>
+        <div class="routes">
+          <button data-open="settings">
+            <svg><use href="#m" /></svg>
+            Microphone
+            <span id="deviceName">System default</span>
+            <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+          <button id="route" data-open="routing">
+            <svg viewBox="0 0 24 24"><path d="M2 11v2m4-6v10m4-14v18m4-14v10m4-8v6m4-4v2" /></svg>
+            Listening
+            <span id="routeName">Astra · 5 min</span>
+            <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+          <button id="demo">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 17V5l12-2v12M9 9l12-2" />
+              <ellipse cx="6" cy="17" rx="3" ry="2.5" />
+              <ellipse cx="18" cy="15" rx="3" ry="2.5" />
+            </svg>
+            Demo tape
+            <span>After hours · 0:16</span>
+            <svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" /></svg>
+          </button>
+          <p id="scope">Choose a window when you start. Screen text stays local during capture.</p>
+          <p role="status" id="progress"></p>
+          <p id="sounds"></p>
+          <button id="inspect" hidden>Send last local clip to Astra</button>
+        </div>
+      </div>
+      <section class="book">
+        <div class="tabs">
+          <h2>Field notes</h2>
+          <button id="digest" aria-label="Summarize work">
+            <svg viewBox="0 0 24 24"><path d="M3 5h18M3 11h12M3 17h7m8-4v8m-4-4h8" /></svg>
+            <span>Recap</span>
+          </button>
+          <button data-open="notebook" aria-label="Add note">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>
+            <span>Note</span>
+          </button>
+        </div>
+        <form id="ask" class="row bar">
+          <svg viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+          </svg>
+          <textarea
+            aria-label="Question"
+            id="question"
+            rows="1"
+            placeholder="Where did I leave off?"
+          ></textarea>
+          <select id="method" aria-label="Question mode">
+            <option value="ask">Astra</option>
+            <option value="find">Local</option>
+          </select>
+          <button type="button" id="voice" aria-label="Voice question" disabled>
+            <svg><use href="#m" /></svg>
+          </button>
+          <button class="dark" id="submit" aria-label="Ask memory">
+            <svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" /></svg>
+          </button>
+        </form>
+        <div id="notice" role="status"></div>
+        <article id="answer" aria-live="polite"></article>
+        <div class="row filter" id="filters">
+          <button aria-pressed="true">All</button>
+          <button>Audio</button>
+          <button>Screen</button>
+          <button>Thoughts</button>
+          <button>Notes</button>
+          <button>Reviews</button>
+          <button>Tapes</button>
+        </div>
+        <div id="history"></div>
+        <p id="fiction" hidden>
+          Demo session · Fictional notes and synthesized audio. Changes reset on reload.
+        </p>
+      </section>
+    </main>
+    <div id="dock" hidden>
+      <time id="elapsed"></time>
+      <button id="quickStop">■ Stop</button>
+    </div>
+    <dialog id="decision">
+      <form method="dialog">
+        <h2 id="subject"></h2>
+        <p id="detail"></p>
+        <textarea rows="3" hidden id="extra" aria-label="Feedback"></textarea>
+        <div class="between">
+          <button value="cancel">Cancel</button>
+          <button value="yes" class="dark" id="proceed">Continue</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="routing">
+      <div class="between">
+        <h2>Listening</h2>
+        <button data-close="routing">Done</button>
+      </div>
+      <label>
+        Audio processing
+        <select id="engine">
+          <option value="astra">Astra · native audio</option>
+          <option value="local">On this Mac · Whisper</option>
+        </select>
+      </label>
+      <div id="nativeOptions">
+        <label>
+          Send audio to Astra
+          <select id="span">
+            <option value="300">Every 5 minutes · 12 runs/hour</option>
+            <option value="120">Every 2 minutes · 30 runs/hour</option>
+            <option value="30">Every 30 seconds · 120 runs/hour</option>
+          </select>
+        </label>
+        <label>
+          Stop recording after
+          <select id="limit">
+            <option value="1">1 audio request</option>
+            <option value="6" selected>6 audio requests</option>
+            <option value="12">12 audio requests</option>
+            <option value="24">24 audio requests</option>
+            <option value="48">48 audio requests</option>
+            <option value="96">96 audio requests</option>
+          </select>
+        </label>
+        <p id="estimate"></p>
+        <p>
+          Stopping sends the last partial recording. All microphone audio goes to OpenAI through
+          Codex. Plan usage varies with audio length. The limit applies to this recording only.
+        </p>
+      </div>
+      <p id="localCopy" hidden>
+        Whisper transcribes speech on this Mac. Apple classifies sound events. No automatic uploads.
+      </p>
+    </dialog>
+    <dialog id="settings">
+      <div class="between">
+        <h2>Recorder settings</h2>
+        <button data-close="settings">Close ×</button>
+      </div>
+      <label>
+        Audio input
+        <select id="mic">
+          <option value="">System default</option>
+        </select>
+      </label>
+      <button id="devices" class="dark">Find microphones</button>
+      <p id="micStatus">Requests brief microphone access.</p>
+      <label>
+        Reply language
+        <select id="language">
+          <option value="auto">Match my question</option>
+          <option value="te">తెలుగు</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ta">தமிழ்</option>
+          <option value="en">English</option>
+          <option value="kn">ಕನ್ನಡ</option>
+        </select>
+      </label>
+      <label class="switch">
+        Mechanical clicks
+        <input type="checkbox" role="switch" id="clicks" />
+      </label>
+      <label class="switch">
+        Read answers aloud
+        <input type="checkbox" role="switch" id="speak" />
+      </label>
+      <details class="account">
+        <summary><span id="badge"></span></summary>
+        <p id="hint"></p>
+        <p>
+          Choose Local in the question bar for keyword search. Astra questions and recaps ask for
+          confirmation before sharing notes, including any screen text. The listening control sets
+          the audio route separately.
+        </p>
+      </details>
+      <details>
+        <summary>Personal search terms</summary>
+        <textarea
+          id="aliases"
+          aria-label="Personal search terms"
+          placeholder="Group spellings with commas, one group per line"
+        ></textarea>
+        <button id="sample">Open demo</button>
+      </details>
+      <details>
+        <summary id="count">Feedback log</summary>
+        <div id="log"></div>
+        <button id="clear">Clear feedback</button>
+      </details>
+      <p>
+        Feedback keeps a copy of the question and answer. Notes and feedback stay in this browser
+        profile until removed.
+      </p>
+    </dialog>
+    <dialog id="notebook">
+      <form id="add">
+        <h2>New field note</h2>
+        <textarea
+          id="note"
+          required
+          rows="5"
+          placeholder="Type or dictate with Wispr Flow…"
+          aria-label="New memory"
+        ></textarea>
+        <div class="between">
+          <button type="button" data-close="notebook">Cancel</button>
+          <button class="dark">Save note</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="consent">
+      <h2>Before you record</h2>
+      <p id="explain"></p>
+      <p>
+        Only record approved work and people who agree. Close sensitive content first. Notes stay in
+        this browser. Audio stays on this Mac for 12 hours unless you save or discard it.
+      </p>
+      <div class="between">
+        <button data-close="consent">Cancel</button>
+        <button id="begin" class="dark">Choose window</button>
+      </div>
+    </dialog>
+    <script src="web/demo.js"></script>
+    <script src="web/app.js"></script>
+    <script src="web/player.js"></script>
+    <script src="web/interactions.js"></script>
+    <script src="web/boot.js"></script>
+  </body>
+</html>
