@@ -49,3 +49,7 @@ Before a pull request, describe the user-visible effect, the tests you ran and a
 - Test whether a sound is counted twice across adjacent analysis windows.
 
 For a new model provider, open a design issue first. Describe which data leaves the Mac, how authentication works, what the provider accepts as audio, how errors are surfaced and how to test without credentials. Preserve explicit consent, local operation and the recording cap.
+
+## Office journal
+
+See [the event protocol](OFFICE.md). The native source is Activity.swift, the local stream is activity.mjs and browser storage, review and export are in web/office.js. Run npm run test:office with Chrome to exercise the journal without collecting real media or sending model requests.

@@ -100,6 +100,17 @@ try {
     await page.setViewportSize({ width, height: 830 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
   }
+  await page.setViewportSize({ width: 1040, height: 780 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const logo = page.locator('button.brand')
+  const wink = logo.locator('canvas')
+  await logo.click({ clickCount: 3 })
+  await wink.waitFor()
+  await wink.waitFor({ state: 'detached' })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await logo.click({ clickCount: 3 })
+  assert.equal(await wink.count(), 0)
+  assert.equal(await page.locator('.loose-grain').evaluate(e => getComputedStyle(e).animationName), 'none')
   assert.equal(await page.evaluate(() => localStorage.getItem('liveAgent')), 'DO NOT READ')
   assert.deepEqual(failures, [])
   console.log(

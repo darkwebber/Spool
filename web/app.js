@@ -248,7 +248,11 @@ async function captureScreen(sid) {
       }
       prior = text
       frames++
-      $('scope').textContent = frames + ' screen checks · ' + clock(time) + ' · local OCR'
+      $('scope').textContent =
+        frames +
+        (frames === 1 ? ' screen check · ' : ' screen checks · ') +
+        clock(time) +
+        ' · local OCR'
       frameTimer = setTimeout(capture, !text && frames < 3 ? 1200 : 20000)
     } catch (e) {
       if (session === sid && screenStream) {
@@ -261,7 +265,13 @@ async function captureScreen(sid) {
 }
 
 function render() {
-  if (!demoMode) localStorage.liveAgent = JSON.stringify(data)
+  if (!demoMode)
+    try {
+      localStorage.liveAgent = JSON.stringify(data)
+    } catch {
+      if (mode) stop()
+      notice('Notebook storage full. Export your journal and free space before recording again.')
+    }
   $('history').replaceChildren()
   refreshShelf()
   const visible = [...data.notes]
@@ -394,7 +404,7 @@ function invalidate() {
   render()
 }
 function save(text, source, time = Date.now()) {
-  data.notes.unshift({ text, source, time, id: ++data.id })
+  data.notes.unshift({ text, source, time, id: ++data.id, officeId: activeOffice?.id })
   render()
   controls()
 }
@@ -645,7 +655,16 @@ function controls() {
             ? 'Start office mode'
             : 'Record thought'
   $('state').textContent = mode === 'listen' ? 'Recording' : mode ? 'Question' : 'Standby'
-  $('inputs').textContent = mode === 'ask' || !office ? 'Mic only' : 'Screen + mic'
+  $('inputs').textContent =
+    mode === 'ask' || !office
+      ? 'Mic only'
+      : mode && !$('ocr').checked
+        ? mix
+          ? 'Mixed audio'
+          : 'Mic only'
+        : mix
+          ? 'Screen + mix'
+          : 'Screen + mic'
   $('unit').classList.toggle('live', !!mode)
   $('mic').disabled = $('speak').disabled = !!mode
   $('devices').disabled = demoMode || !!mode
@@ -798,6 +817,7 @@ $('inspect').onclick = () => review('inspect')
 $('digest').onclick = () => review('digest')
 function stop() {
   clearTimeout(timer)
+  endJournal()
   clearTimeout(frameTimer)
   clearInterval(watch)
   screenStream?.getTracks().forEach((t) => t.stop())
@@ -806,7 +826,7 @@ function stop() {
   level = context = null
   mode = ''
   draw()
-  $('scope').textContent = 'Capture off · ' + (office ? 'screen and mic stopped' : 'mic stopped')
+  $('scope').textContent = 'Capture off · all inputs stopped'
   if (recorder?.state === 'recording') recorder.stop()
   stream?.getTracks().forEach((t) => t.stop())
   controls()
@@ -816,6 +836,7 @@ function clip() {
     thought = !office,
     sid = session,
     time = Date.now(),
+    officeId = thought ? undefined : sid,
     useNative = kind === 'listen' && native()
   const seconds = useNative ? duration() : 30,
     limit = Number($('limit').value)
@@ -855,7 +876,8 @@ function clip() {
           notice('Audio storage unavailable. This note will have no replay.')
         }
         if (useNative && failed) {
-          if (attached) saveTapeNote('Audio only · processing interrupted', label, time, attached)
+          if (attached)
+            saveTapeNote('Audio only · processing interrupted', label, time, attached, officeId)
           return
         }
         if (useNative) {
@@ -869,6 +891,7 @@ function clip() {
               label + ' · Astra',
               time,
               attached,
+              officeId,
             )
           $('progress').textContent =
             batch +
@@ -906,6 +929,7 @@ function clip() {
             thought ? 'Thought' : 'Audio',
             time,
             attached,
+            officeId,
           )
         $('progress').textContent =
           'Recording stopped. ' + (attached ? 'Audio kept for replay. ' : '') + e.message
@@ -939,12 +963,14 @@ async function start(kind) {
   speechSynthesis.cancel()
   notice('')
   try {
-    if (kind === 'listen' && office) {
+    const work = kind === 'listen' && office
+    if (work && withScreen()) {
       if (!navigator.mediaDevices?.getDisplayMedia)
         throw Error('Open Spool in Chrome on this Mac for screen sharing.')
       screenStream = await navigator.mediaDevices.getDisplayMedia({
         video: { frameRate: 1 },
-        audio: false,
+        audio: $('shared').checked,
+        systemAudio: 'include',
         selfBrowserSurface: 'exclude',
       })
       screenStream.getVideoTracks()[0].onended = () => {
@@ -953,7 +979,12 @@ async function start(kind) {
       }
     }
     stream = await input()
-    if (kind === 'listen' && office && !screenStream?.active) throw Error('Screen sharing stopped.')
+    if (work && withScreen() && !screenStream?.active) throw Error('Screen sharing stopped.')
+    stream.getAudioTracks()[0].onended = () => {
+      stop()
+      notice('Mic disconnected. Capture stopped.')
+    }
+    if (work && $('shared').checked) await mixShared()
     sent = 0
     failed = false
     mode = kind
@@ -961,10 +992,8 @@ async function start(kind) {
     frames = processed = 0
     prior = ''
     $('progress').textContent = $('sounds').textContent = ''
-    stream.getAudioTracks()[0].onended = () => {
-      stop()
-      notice('Mic disconnected. Capture stopped.')
-    }
+    if (work) await beginJournal(session)
+    if (work && withScreen() && !screenStream?.active) throw Error('Screen sharing stopped.')
     clip()
     monitor()
     if (kind === 'listen' && native())
@@ -974,7 +1003,7 @@ async function start(kind) {
         ' and on stop · limit ' +
         $('limit').value +
         ' requests'
-    if (screenStream) {
+    if (screenStream && $('ocr').checked) {
       const sid = session
       captureScreen(sid).catch((e) => {
         if (session === sid && screenStream) {
@@ -983,8 +1012,11 @@ async function start(kind) {
         }
       })
     } else
-      $('scope').textContent =
-        kind === 'listen' ? 'Recording a thought · mic only' : 'Voice question for Codex'
+      $('scope').textContent = work
+        ? activeOffice.sources.join(' · ')
+        : kind === 'listen'
+          ? 'Recording a thought · mic only'
+          : 'Voice question for Codex'
   } catch (e) {
     stop()
     notice(
@@ -1012,21 +1044,14 @@ $('listen').onclick = () => {
     $('estimate').textContent = 'Sign in to Codex and refresh, or choose local Whisper.'
     return
   }
-  $('explain').textContent =
-    (office
-      ? 'Choose a window. Spool reads screen text locally every 20 seconds. '
-      : 'Only your microphone will be used. ') +
-    (native()
-      ? 'Spool will send microphone audio directly to Astra through Codex every ' +
-        duration() +
-        ' seconds and on stop. Up to ' +
-        $('limit').value +
-        ' audio requests this session. This uses your ChatGPT plan.'
-      : 'Whisper and Apple analyze audio locally. No automatic audio uploads.')
-  $('begin').textContent = office ? 'Choose window' : 'Start recording'
+  officeOptions()
   $('consent').showModal()
 }
 $('begin').onclick = () => {
+  if (office && $('activity').checked && !chosenApps().length) {
+    $('appList').prepend(el('p', 'Select at least one app or turn off Mac app activity.'))
+    return
+  }
   $('consent').close()
   start('listen')
 }

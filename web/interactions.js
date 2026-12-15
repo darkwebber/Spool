@@ -112,3 +112,122 @@ if (demoMode) {
   $('demoFlag').textContent = 'Demo'
   $('settings').querySelector('.account').open = true
 }
+
+// Three quick taps on the logo coax a little cassette out of the paper.
+function looseGrain() {
+  const desk = document.querySelector('.desk')
+  const layer = desk.querySelector('.loose-grain')
+  const brand = document.querySelector('button.brand')
+  const mark = brand.querySelector('svg')
+  const taps = []
+  let gust, wink, frame, canvas
+  function reset() {
+    taps.length = 0
+    gust?.cancel()
+    wink?.cancel()
+    cancelAnimationFrame(frame)
+    canvas?.remove()
+    canvas = null
+  }
+  document.addEventListener('visibilitychange', () => {
+    desk.classList.toggle('paused', document.hidden)
+    if (document.hidden) reset()
+  })
+  reduced.addEventListener('change', reset)
+  // Use the independent translate property so the long drift never restarts.
+  function stir(x) {
+    if (reduced.matches || document.hidden || canvas) return
+    const d = x < innerWidth / 2 ? 1 : -1
+    gust?.cancel()
+    gust = layer.animate(
+      [
+        { translate: '0 0' },
+        { translate: d * 2.5 + 'px -1px', offset: 0.24 },
+        { translate: -d * 0.5 + 'px 0.4px', offset: 0.67 },
+        { translate: '0 0' },
+      ],
+      { duration: 850, easing: 'ease-out' },
+    )
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.mode button, #filters button')) return stir(e.clientX)
+    if (e.target.closest('dialog, input, textarea, button, a, summary, label')) return
+    if (e.target.matches('html,body,main,header,.book,.routes')) stir(e.clientX)
+  })
+  brand.addEventListener('click', () => {
+    if (reduced.matches || document.hidden || canvas) return
+    const now = performance.now()
+    while (taps.length && now - taps[0] > 1200) taps.shift()
+    taps.push(now)
+    stir(0)
+    if (taps.length < 3) return
+    taps.length = 0
+    const duration = 1880
+    const bounds = brand.getBoundingClientRect()
+    const left = demoMode ? $('demoFlag').getBoundingClientRect().right : bounds.right
+    const room = document.querySelector('header > .row').getBoundingClientRect().left - left
+    if (room < 78)
+      wink = mark.animate(
+        [{ opacity: 1 }, { opacity: 0, offset: 0.18 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }],
+        { duration },
+      )
+    canvas = document.createElement('canvas')
+    canvas.setAttribute('aria-hidden', 'true')
+    canvas.style.left = (room < 78 ? mark.clientWidth / 2 : left - bounds.left + 36) + 'px'
+    brand.append(canvas)
+    canvas.width = canvas.height = 160
+    const g = canvas.getContext('2d')
+    g.setTransform(2, 0, 0, 2, 80, 80)
+    const dots = []
+    function fleck(x, y, eye = false) {
+      const angle = Math.random() * Math.PI * 2
+      const r = 18 + Math.random() * 20
+      dots.push({
+        x,
+        y,
+        eye,
+        dx: r * Math.cos(angle),
+        dy: r * Math.sin(angle),
+        size: 0.7 + Math.random() * 0.65,
+      })
+    }
+    // Cassette shell, two spindles and a little smile, all drawn from flecks.
+    for (let i = 0; i < 72; i++) {
+      const a = (i * Math.PI) / 36
+      const rounded = (n) => Math.sign(n) * Math.pow(Math.abs(n), 0.38)
+      fleck(15 * rounded(Math.cos(a)), 11 * rounded(Math.sin(a)))
+      if (i % 2 === 0)
+        for (const side of [-1, 1])
+          fleck(side * 6 + 2 * Math.cos(a), -2 + 2 * Math.sin(a), side === 1)
+    }
+    for (let x = -4; x <= 4; x += 0.5) fleck(x, 6 - (x * x) / 8)
+    function drawDust(t) {
+      const p = (t - now) / duration
+      if (p >= 1) {
+        reset()
+        return
+      }
+      const amount = Math.min(1, Math.max(0, Math.min(p, 1 - p) * 3.5))
+      const scatter = (1 - amount) ** 2
+      const squint = Math.max(0, 1 - Math.abs(p - 0.54) * 13)
+      g.clearRect(-40, -40, 80, 80)
+      g.fillStyle = '#e65319'
+      g.globalAlpha = amount
+      for (const d of dots) {
+        const y = d.eye ? -2 + (d.y + 2) * (1 - squint) : d.y
+        g.beginPath()
+        g.arc(
+          d.x + d.dx * scatter,
+          y + d.dy * scatter,
+          d.size * (1 - 0.52 * scatter),
+          0,
+          Math.PI * 2,
+        )
+        g.fill()
+      }
+      frame = requestAnimationFrame(drawDust)
+    }
+    frame = requestAnimationFrame(drawDust)
+  })
+}
+looseGrain()

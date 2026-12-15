@@ -702,7 +702,7 @@ body {
   inset: 0;
   background: var(--fiber) 0 0/180px 180px;
   mix-blend-mode: multiply;
-  opacity: 0.064;
+  opacity: 0.046;
   pointer-events: none;
 }
 .sun {
@@ -935,5 +935,206 @@ dialog p {
   }
   #demoFlag {
     font-size: 8px;
+  }
+}
+#sources,
+#appList,
+#moments details {
+  background: #efede4;
+  padding: 6px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  margin: 12px 0;
+}
+#sources p,
+#logbook p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0 12px;
+}
+#sources .switch + .switch {
+  border-top: 1px solid var(--rule);
+}
+#appList {
+  max-height: 210px;
+  overflow: auto;
+  background: #fffdf6;
+}
+#sources input {
+  flex: none;
+}
+#logbook {
+  width: min(640px, 94vw);
+}
+#findEvent {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  background: #fffdf6;
+  border-radius: 12px;
+  font: inherit;
+}
+#moments details {
+  background: #fffdf6;
+}
+#moments summary {
+  font-weight: 620;
+  gap: 8px;
+}
+#moments nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0 14px;
+}
+#moments nav button {
+  font-size: 13px;
+  padding: 9px 12px;
+  background: #edeae1;
+  border-radius: 10px;
+  min-height: 40px;
+}
+#moments nav button:hover {
+  background: #ffdfc9;
+}
+#moments .event {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid var(--rule);
+  padding: 12px 0;
+  font-size: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+#moments .event small {
+  display: block;
+  color: var(--muted);
+  font: 11px/1.6 var(--mono);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+#moments button.event small {
+  color: #a63813;
+}
+#moments button.event:hover {
+  text-decoration: underline;
+}
+.journalTools {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+#journalAnswer {
+  padding: 16px;
+  background: #ede9dc;
+  border-radius: 14px;
+  margin: 16px 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#journalAnswer details button {
+  white-space: pre-line;
+  text-align: left;
+  display: block;
+  font-size: 13px;
+  width: 100%;
+  margin: 8px 0;
+}
+#journalAnswer p {
+  white-space: pre-line;
+}
+#sources #appList button {
+  min-height: 42px;
+}
+#sources .switch input {
+  margin-left: 8px;
+}
+#consent {
+  scroll-padding-bottom: 90px;
+}
+#consent > .between:last-child {
+  position: sticky;
+  bottom: -1px;
+  padding: 12px 0;
+  background: #f4f2ea;
+  border-top: 1px solid var(--rule);
+  box-shadow: 0 -8px 10px #f4f2ea;
+  z-index: 2;
+}
+#logbook > .between:first-child {
+  position: sticky;
+  top: 0;
+  background: #f4f2ea;
+  box-shadow: 0 -22px #f4f2ea;
+  z-index: 2;
+}
+@media (max-width: 600px) {
+  #logbook {
+    width: 100%;
+  }
+  #consent > p {
+    font-size: 13px;
+  }
+}
+
+/* Keep the paper still. Only the finer, loose flecks move in the light. */
+.loose-grain {
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  background: var(--fiber) 0 0 / 245px 245px;
+  opacity: 0.058;
+  mix-blend-mode: multiply;
+}
+button.brand {
+  padding: 0;
+  position: relative;
+  user-select: none;
+}
+button.brand:hover:not(:disabled) {
+  background: none;
+}
+.brand canvas {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 80px;
+  height: 80px;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loose-grain {
+    animation: grainDrift 23s infinite ease-in-out;
+  }
+  .desk.paused .loose-grain,
+  .desk.paused .sun {
+    animation-play-state: paused;
+  }
+  @keyframes grainDrift {
+    0%,
+    100% {
+      transform: translate3d(-4px, 2px, 0);
+    }
+    28% {
+      transform: translate3d(3px, -3px, 0);
+    }
+    56% {
+      transform: translate3d(6px, 3px, 0);
+    }
+    79% {
+      transform: translate3d(-1px, 5px, 0);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand:hover svg {
+    transform: none;
+  }
+  .brand:active svg {
+    color: #96300c;
   }
 }

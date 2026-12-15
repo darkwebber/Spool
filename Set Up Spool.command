@@ -18,6 +18,7 @@ if ! echo "$hash  .local/base.bin" | shasum -c - >/dev/null 2>&1; then
   echo "$hash  .local/model.part" | shasum -c -
   mv .local/model.part .local/base.bin
 fi
+swiftc -swift-version 6 Activity.swift -o .local/activity
 swiftc sound.swift -o .local/sound
 swiftc vision.swift -o .local/vision
 node verify.mjs

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>io.github.darkwebber.spool</string>
+<key>CFBundleName</key><string>Spool</string>
+<key>CFBundleIconFile</key><string>Spool.icns</string>
+<key>CFBundleExecutable</key><string>Spool</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.2.0</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>LSUIElement</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>Record your selected microphone as its own Spool track during sessions you start.</string>
+<key>NSAudioCaptureUsageDescription</key><string>Record Mac playback as a separate system track during Office sessions you start.</string>
+<key>NSScreenCaptureUsageDescription</key><string>Capture system audio and optionally read visible text on your main display locally.</string>
+</dict></plist>

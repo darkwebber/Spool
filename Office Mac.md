@@ -5,7 +5,7 @@ This is a source package for macOS 14 or later, tested on one Apple silicon Mac.
 ## Install once
 
 1. Unzip into a writable local folder. Use an approved Mac with Chrome, Homebrew and Apple's Command Line Tools. If required, have IT provide these prerequisites. The scripts are unsigned. Follow your workplace software policy if they are blocked.
-2. Double-click **Set Up Spool.command**. It checks for Node, FFmpeg and whisper.cpp, installs missing programs through Homebrew, downloads a roughly 148 MB multilingual Whisper model from Hugging Face, checks its checksum and compiles two Swift helpers. It needs internet access. Use Node 22 or later.
+2. Double-click **Set Up Spool.command**. It checks for Node, FFmpeg and whisper.cpp, installs missing programs through Homebrew, downloads a roughly 148 MB multilingual Whisper model from Hugging Face, checks its checksum and compiles three Swift helpers with Swift 6. It needs internet access. Use Node 22 or later.
 3. Double-click **Start Live Agent.command** and keep its Terminal window open. Use Chrome at http://127.0.0.1:4873/ in one regular browser profile. To stop the server, stop recording first, wait for processing and press Control-C in Terminal.
 
 ## Optional Codex sign-in
@@ -18,7 +18,7 @@ The default is Astra native audio. Confirm recording only if sending the mic fee
 
 ## Record
 
-Choose the input in Settings. Office uses only microphone audio and samples a selected screen or window for visible text about every 20 seconds. Choose one window, close confidential content, and get permission from people before recording. Approve microphone and screen sharing for Chrome when prompted. Use Stop recording or the browser's stop sharing control. Current audio finishes processing. Thought uses only the microphone. Leave the Mac awake. This browser pilot may miss fast changes, backgrounded tabs, graphics, code, multilingual speech or text. No video archive is created.
+Choose the input in Settings. Office uses the microphone and can sample a selected tab, screen or window for visible text about every 20 seconds. You can include shared sound in the mic recording and select Mac apps for activity logging. See [Office journal](OFFICE.md) before enabling these options. Choose one window, close confidential content, and get permission from people before recording. Approve microphone and screen sharing for Chrome when prompted. Use Stop recording or the browser's stop sharing control. Current audio finishes processing. Thought uses only the microphone. Leave the Mac awake. This browser pilot may miss fast changes, backgrounded tabs, graphics, code, multilingual speech or text. No video archive is created.
 
 ## Data handling
 

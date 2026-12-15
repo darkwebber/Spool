@@ -11,8 +11,8 @@ const shortTime = (s) =>
   [Math.floor(s / 60), Math.floor(s % 60)].map((x) => String(x).padStart(2, '0')).join(':')
 const liveTapes = (n) => (n.tapes || []).filter((t) => !t.end || t.end > Date.now())
 const allTapes = () => data.notes.flatMap(liveTapes).sort((a, b) => b.time - a.time)
-function saveTapeNote(text, source, time, tape) {
-  data.notes.unshift({ id: ++data.id, text, time, source, tapes: tape ? [tape] : [] })
+function saveTapeNote(text, source, time, tape, officeId) {
+  data.notes.unshift({ id: ++data.id, text, time, source, officeId, tapes: tape ? [tape] : [] })
   render()
   controls()
 }
